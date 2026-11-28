@@ -1,0 +1,123 @@
+:root {
+  --bg: #f7f5f0;
+  --card: #ffffff;
+  --text: #1d1b16;
+  --muted: #6b665c;
+  --line: #e4e0d6;
+  --brand: #0b5cd5;
+  --listen: #1f6feb;
+  --think: #e8890c;
+  --credit: #c2372b;
+  --payment: #1d8a4a;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 18px/1.45 system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", sans-serif;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.top {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 16px; background: var(--card); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  background: var(--brand); color: #fff; font-size: 24px; font-weight: 700;
+}
+h1 { margin: 0; font-size: 22px; }
+.tagline { margin: 0; color: var(--muted); font-size: 14px; }
+.lang select { font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+
+.banner { margin: 12px 16px 0; padding: 12px 14px; border-radius: 10px; background: #fff4d6; border: 1px solid #f0d38a; font-size: 16px; }
+
+main { max-width: 720px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+
+.voice { text-align: center; padding: 24px 16px; background: var(--card); border-radius: var(--radius); border: 1px solid var(--line); }
+
+/* The big mic button: grey idle, pulsing blue while listening, orange while thinking. */
+.mic {
+  position: relative; width: 150px; height: 150px; border-radius: 50%; border: 0; cursor: pointer;
+  display: inline-grid; place-items: center; color: #fff; transition: background .2s, transform .1s;
+}
+.mic:active { transform: scale(.97); }
+.mic svg { width: 64px; height: 64px; fill: currentColor; }
+.mic.idle { background: #8a857a; }
+.mic.listening { background: var(--listen); animation: pulse 1.2s infinite; }
+.mic.thinking { background: var(--think); }
+.mic.speaking { background: var(--brand); }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(31, 111, 235, .5); }
+  70% { box-shadow: 0 0 0 26px rgba(31, 111, 235, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(31, 111, 235, 0); }
+}
+.flash {
+  position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center;
+  font-size: 72px; font-weight: 700; color: #fff;
+}
+.flash.ok { background: var(--payment); }
+.flash.no { background: var(--credit); }
+
+.status { margin: 14px 0 4px; font-weight: 600; }
+.heard { min-height: 1.4em; margin: 0; color: var(--muted); font-size: 16px; font-style: italic; }
+
+.reply { margin: 16px auto 0; max-width: 520px; padding: 14px 16px; border-radius: 12px; background: #eef4ff; text-align: left; }
+.reply-text { margin: 0; font-size: 20px; font-weight: 600; }
+.gloss { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+
+.confirm { margin: 14px auto 0; max-width: 520px; display: flex; align-items: center; gap: 12px; }
+.countdown { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.countdown span { display: block; height: 100%; width: 100%; background: var(--brand); transform-origin: left; }
+.countdown span.run { animation: shrink var(--confirm-ms, 3000ms) linear forwards; }
+@keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+button.ghost, .type-form button {
+  font: inherit; font-size: 16px; padding: 10px 14px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--line); background: #fff;
+}
+.type-form { margin: 16px auto 0; max-width: 520px; display: flex; gap: 8px; }
+.type-form input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); }
+.type-form button { background: var(--brand); color: #fff; border-color: var(--brand); }
+button.link { margin-top: 12px; border: 0; background: none; color: var(--brand); font: inherit; font-size: 15px; cursor: pointer; text-decoration: underline; }
+
+.panel { background: var(--card); border-radius: var(--radius); border: 1px solid var(--line); padding: 16px; }
+.panel h2 { margin: 0 0 10px; font-size: 18px; }
+
+.entries, .customers, .chips { list-style: none; margin: 0; padding: 0; }
+.entries li {
+  display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; margin-bottom: 8px;
+  border-radius: 10px; border-left: 6px solid var(--line); background: #faf9f6;
+}
+.entries li.credit { border-left-color: var(--credit); }
+.entries li.payment { border-left-color: var(--payment); }
+.entries li.pending { opacity: .6; border-left-style: dashed; }
+.entries .who { font-weight: 600; }
+.entries .meta { color: var(--muted); font-size: 14px; }
+.entries .amt { font-weight: 700; white-space: nowrap; }
+.entries .credit .amt { color: var(--credit); }
+.entries .payment .amt { color: var(--payment); }
+.empty { color: var(--muted); }
+
+.customers li { display: flex; justify-content: space-between; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+.customers li:last-child { border-bottom: 0; }
+.customers .bal { font-weight: 700; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button {
+  font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: #faf9f6;
+}
+.hint { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+
+@media (max-width: 480px) {
+  body { font-size: 17px; }
+  .mic { width: 130px; height: 130px; }
+  .tagline { display: none; }
+}
