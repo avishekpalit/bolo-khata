@@ -138,8 +138,13 @@ VERBS_BEFORE_DO = to_set(["likh", "de", "dila", "hata", "kar", "jod", "mita", "b
 KW = {
     "credit": to_set(["udhaar", "udhar", "udhari", "udhaari", "likho", "likh", "likhna", "jodo", "credit", "khate",
                       "khaate", "उधार", "उधारी", "लिखो", "लिख"]),
+    # Money coming back, or the debt going down: "jama", "chuka diya", "udhaar 200 kam karo".
     "payment_strong": to_set(["jama", "mile", "mila", "mil", "paid", "payment", "received", "chukaya", "chukaye",
-                              "lautaye", "lautaya", "wapas", "vapas", "जमा", "मिले", "मिला", "चुकाए", "लौटाए", "वापस"]),
+                              "chuka", "chukao", "lautaye", "lautaya", "lauta", "wapas", "vapas", "bhar", "bhara",
+                              "bhare", "kam", "kum", "ghata", "ghatao", "ghatado", "katao", "kaato", "minus", "reduce",
+                              "less", "subtract", "deduct", "settle",
+                              "जमा", "मिले", "मिला", "चुकाए", "चुकाया", "चुका", "लौटाए", "लौटाया", "लौटा", "वापस",
+                              "भर", "भरे", "कम", "घटाओ", "घटा", "काटो", "माइनस"]),
     "gave": to_set(["diye", "diya", "die", "di", "de", "दिए", "दिया", "दी", "दे"]),
     "ne": to_set(["ne", "ने"]),
     "ko": to_set(["ko", "को"]),
@@ -283,8 +288,9 @@ def score_alias(tokens, alias_keys):
         sims = [similarity(tokens[i + j].key, alias_keys[j]) for j in range(n)]
         if min(sims) < 0.75:
             continue
-        # Longer matches ("sunita yadav") beat shorter ones ("sunita").
-        score = sum(sims) / n + 0.1 * (n - 1)
+        # Longer matches ("sunita verma") clearly beat shorter ones ("sunita"),
+        # even when one word is spelt a little differently (वर्मा comes out as "varma").
+        score = sum(sims) / n + 0.25 * (n - 1)
         if score > best[0]:
             best = (score, i, n)
     return best
@@ -304,7 +310,8 @@ def match_customer(tokens, customers) -> Match:
     scored = []
     for c in customers or []:
         best = (0.0, -1, 0)
-        for alias in [c["name"], *c.get("aliases", [])]:
+        # Match the English name, the Hindi name and any nicknames.
+        for alias in [c["name"], c.get("hi", ""), *c.get("aliases", [])]:
             alias_keys = [t.key for t in tokenize(alias) if t.key not in HONORIFICS or t.key == "ji"]
             if alias_keys:
                 s = score_alias(tokens, alias_keys)

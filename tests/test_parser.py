@@ -71,6 +71,23 @@ def test_same_first_name_is_ambiguous():
     assert match_customer("yadav", CUSTOMERS).customer["id"] == 4
 
 
+def test_full_name_in_hindi_is_not_ambiguous():
+    # Chrome writes "Verma" as वर्मा, which reads as "varma".
+    for text in ["सुनीता वर्मा 300 उधार", "Sunita Varma 300 udhaar", "सुनीता वर्मा"]:
+        r = parse(text, CUSTOMERS)
+        assert r.customer and r.customer["id"] == 3, text
+    assert parse("सुनीता यादव 300 उधार", CUSTOMERS).customer["id"] == 4
+    assert parse("सुनीता 300 उधार", CUSTOMERS).customer is None   # first name alone still asks
+
+
+def test_reducing_the_debt_is_a_payment():
+    for text in ["Ramesh ka udhaar 200 kam karo", "Ramesh ka 200 ghatao", "Ramesh ne 200 chuka diye",
+                 "Ramesh ne 200 lauta diye", "Ramesh 200 jama karo", "Ramesh ka 200 minus karo",
+                 "रमेश का उधार 200 कम करो", "रमेश ने 200 चुका दिए", "रमेश के 200 जमा करो"]:
+        r = parse(text, CUSTOMERS)
+        assert (r.intent, r.amount, r.customer["id"]) == ("PAYMENT", 200, 1), text
+
+
 def test_unknown_customer_becomes_new_name():
     r = parse("Suresh do sau udhaar", CUSTOMERS)
     assert r.customer is None
