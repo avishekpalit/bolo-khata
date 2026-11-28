@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bolo Khata – Pitch Deck</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Segoe UI", "Noto Sans", "Nirmala UI", Arial, sans-serif; color: #1d1b16; }
+  .slide {
+    width: 13.333in; height: 7.5in; padding: 0.55in 0.75in; position: relative;
+    page-break-after: always; break-after: page; overflow: hidden; background: #fbfaf7;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .num { position: absolute; right: 0.75in; bottom: 0.35in; font-size: 11pt; color: #8a857a; }
+  .brand { position: absolute; left: 0.75in; bottom: 0.35in; font-size: 11pt; color: #8a857a; }
+  .kicker { font-size: 12pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #0b5cd5; margin: 0 0 6pt; }
+  h1 { font-size: 34pt; line-height: 1.15; margin: 0 0 14pt; }
+  h2 { font-size: 15pt; margin: 0 0 6pt; color: #0b5cd5; }
+  p, li { font-size: 14.5pt; line-height: 1.42; margin: 0 0 6pt; }
+  ul { margin: 0; padding-left: 18pt; }
+  .lead { font-size: 18pt; line-height: 1.4; color: #3a372f; max-width: 10.5in; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4in; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.3in; }
+  .card { background: #fff; border: 1px solid #e4e0d6; border-radius: 10pt; padding: 14pt 16pt; }
+  .quote { font-size: 20pt; font-weight: 600; background: #eef4ff; border-left: 6pt solid #0b5cd5; padding: 12pt 16pt; border-radius: 8pt; margin: 0 0 12pt; }
+  .quote .tr { display: block; font-size: 13pt; font-weight: 400; color: #5a564c; margin-top: 4pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5pt; }
+  th, td { text-align: left; vertical-align: top; padding: 5pt 8pt; border-bottom: 1px solid #e4e0d6; line-height: 1.3; }
+  th { background: #f0ede5; font-size: 12pt; }
+  .small { font-size: 11.5pt; color: #5a564c; }
+  .title { background: #0b5cd5; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+  .title h1 { font-size: 54pt; margin-bottom: 8pt; }
+  .title .lead { color: #dbe7ff; font-size: 22pt; }
+  .title .num, .title .brand { color: #a9c4f5; }
+  .title .meta { margin-top: 28pt; font-size: 14pt; color: #dbe7ff; line-height: 1.6; }
+  .big { font-size: 30pt; font-weight: 700; color: #0b5cd5; margin: 0; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10pt; margin: 6pt 0 14pt; }
+  .flow .card p { font-size: 12.5pt; }
+  .flow .card strong { display: block; font-size: 13pt; color: #0b5cd5; margin-bottom: 4pt; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide title">
+  <p class="kicker" style="color:#a9c4f5">Livelihoods and small business · Voice-first India</p>
+  <h1>Bolo Khata</h1>
+  <p class="lead">Speak, and the ledger writes itself.<br>A voice-first credit (udhaar) ledger for India's kirana shopkeepers.</p>
+  <p class="meta">
+    Round 2 prototype · Python (FastAPI) + browser speech · Runs with one command, no API keys<br>
+    Code: github.com/avishekpalit/bolo-khata<br>
+    Team: Avishek Palit
+  </p>
+  <span class="num">1</span>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <p class="kicker">The problem</p>
+  <h1>Small shopkeepers lose money because they can't keep track of credit</h1>
+  <div class="cols">
+    <div>
+      <p class="lead" style="font-size:16pt">A kirana owner gives goods on credit (udhaar) to regular customers many times a day. The record lives in memory, on loose slips or in a worn notebook.</p>
+      <ul>
+        <li><strong>Entries get missed</strong> when the counter is busy and the owner means to "write it later".</li>
+        <li><strong>Amounts get disputed</strong> at month-end, with no record both sides trust.</li>
+        <li><strong>Debts go unpaid</strong>, quietly eating thin margins.</li>
+        <li><strong>No proof of income</strong>, so the owner can't show a lender their real cash flow.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Why existing tools don't fix it</h2>
+        <p>Digital ledgers already exist, but they are built around a screen: tapping menus, typing names and amounts, reading text.</p>
+        <p>That breaks down at exactly the moment the entry needs to be made:</p>
+        <ul>
+          <li>The owner's hands are busy weighing, packing and making change.</li>
+          <li>Many owners are more comfortable speaking a regional language than reading or typing.</li>
+          <li>Spoken amounts like "dhai sau" (250) don't fit neatly into a form.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <span class="brand">Bolo Khata</span><span class="num">2</span>
+</section>
+
+<!-- 3. Solution -->
+<section class="slide">
+  <p class="kicker">The solution</p>
+  <h1>The owner says the entry out loud. The app records it and reads it back.</h1>
+  <p class="quote">"Ramesh bhaiya, do kilo cheeni aur ek tel, dhai sau, udhaar."
+    <span class="tr">"Ramesh, 2 kg sugar and one oil, ₹250, on credit."</span></p>
+  <p class="quote" style="background:#eaf7ef;border-left-color:#1d8a4a">"Ramesh ke khaate mein ₹250 jode. Kul baaki ₹1,100."
+    <span class="tr">"Added ₹250 to Ramesh's account. Total due ₹1,100."</span></p>
+  <div class="cols3">
+    <div class="card"><h2>Record</h2><p>Credit and payments by voice, in Hindi, Hinglish or English, while serving the customer.</p></div>
+    <div class="card"><h2>Ask</h2><p>"Ramesh ka kitna baaki hai?", "Aaj kitna udhaar gaya?", "Sabse zyada kiska baaki hai?" — answered aloud.</p></div>
+    <div class="card"><h2>Trust</h2><p>Every entry is read back so both owner and customer hear it. Saying "nahi" cancels; "pichla wala hatao" undoes.</p></div>
+  </div>
+  <span class="brand">Bolo Khata</span><span class="num">3</span>
+</section>
+
+<!-- 4. Why voice -->
+<section class="slide">
+  <p class="kicker">Why voice comes first</p>
+  <h1>Voice is not a feature here. Without it, the product fails.</h1>
+  <div class="cols">
+    <ul>
+      <li><strong>The hands are busy.</strong> Typing means stopping the sale. Speaking fits inside it.</li>
+      <li><strong>Credit is already spoken.</strong> The owner says the amount to the customer anyway. Bolo Khata records what is already being said.</li>
+      <li><strong>Literacy stops being a barrier.</strong> An owner who can't comfortably read or type can still speak fluently.</li>
+    </ul>
+    <ul>
+      <li><strong>Mixed-language numbers are natural to say.</strong> "Dedh sau" (150), "dhai hazaar" (2,500), "two fifty" (250) are easy to say and awkward to type.</li>
+      <li><strong>The spoken read-back works like a witness.</strong> Both people hear the amount and the new balance at the moment of sale, which prevents disputes later.</li>
+      <li><strong>Replies are spoken too,</strong> so the owner never has to read the screen.</li>
+    </ul>
+  </div>
+  <span class="brand">Bolo Khata</span><span class="num">4</span>
+</section>
+
+<!-- 5. How it works -->
+<section class="slide">
+  <p class="kicker">The working prototype</p>
+  <h1>One core flow, end to end, by voice</h1>
+  <div class="flow">
+    <div class="card"><strong>1 · Listen</strong><p>Owner taps the big mic and speaks. The browser's speech engine returns up to 3 guesses (Devanagari or Latin).</p></div>
+    <div class="card"><strong>2 · Understand</strong><p>Python parser finds customer, amount and entry type, and keeps the guess that makes the most sense.</p></div>
+    <div class="card"><strong>3 · Fill gaps</strong><p>Missing or unclear? One short question: "Kitne rupaye?", "Kiske khaate mein?", "Sunita Verma ya Sunita Yadav?"</p></div>
+    <div class="card"><strong>4 · Read back</strong><p>Spoken confirmation with the new balance. 3 seconds to say "nahi" before it saves.</p></div>
+    <div class="card"><strong>5 · Save</strong><p>Entry stored; balance, recent entries and "who owes what" update on screen.</p></div>
+  </div>
+  <div class="cols">
+    <div>
+      <h2>What the parser handles</h2>
+      <ul>
+        <li>Hindi in Devanagari, Hinglish and English in one sentence</li>
+        <li>Spoken numbers: dedh, dhai, saadhe, sava, sau, hazaar, "two fifty"</li>
+        <li>Quantity vs money: "do kilo" is not ₹2; "ek tel" is not ₹1</li>
+        <li>Credit vs payment: "udhaar", "ne … diye", "kam karo", "jama"</li>
+        <li>Fuzzy names and nicknames: "Ramesh bhaiya", "Sharma ji", "blue wali aunty"</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Safety rules built in</h2>
+      <ul>
+        <li>Never guesses an amount — it asks.</li>
+        <li>Over ₹5,000, unclear numbers or a guessed entry type need a spoken "haan".</li>
+        <li>Two similar names → it asks which one.</li>
+        <li>Unknown name → "Naya grahak banaun?"</li>
+        <li>Noise or silence → "Phir se boliye"; after two misses, a text box appears as a fallback.</li>
+      </ul>
+    </div>
+  </div>
+  <span class="brand">Bolo Khata</span><span class="num">5</span>
+</section>
+
+<!-- 6. Who it is for -->
+<section class="slide">
+  <p class="kicker">Who it is for</p>
+  <h1>Owners who run the counter alone and give credit every day</h1>
+  <div class="cols">
+    <div>
+      <h2>Primary users</h2>
+      <ul>
+        <li>Owners of kirana stores, dairy booths, vegetable carts, chai stalls and small general stores</li>
+        <li>Aged roughly 30–65, often in small towns and neighbourhood markets</li>
+        <li>More fluent in Hindi or a regional language than in English; some with limited literacy</li>
+        <li>Using an inexpensive Android phone, one-handed, at a crowded counter</li>
+      </ul>
+      <h2 style="margin-top:14pt">Also benefits</h2>
+      <ul>
+        <li>Their credit customers, who get a clear, spoken record of what they owe</li>
+        <li>Family members who today have to "do the hisaab" for the owner</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>How often the problem hurts</h2>
+      <p>Credit is given many times a day, often 10–40 entries in a busy shop (our working assumption, to be validated in the pilot).</p>
+      <p>Disputes peak at month-end, when salaried customers settle.</p>
+      <p>Outstanding credit in a small shop can run into tens of thousands of rupees — frequently more than a month's profit.</p>
+    </div>
+  </div>
+  <span class="brand">Bolo Khata</span><span class="num">6</span>
+</section>
+
+<!-- 7. Market -->
+<section class="slide">
+  <p class="kicker">How many users there could be</p>
+  <h1>A market measured in millions of shops</h1>
+  <div class="cols3">
+    <div class="card"><p class="big">60M+</p><p>micro, small and medium enterprises in India (widely cited government estimate).</p></div>
+    <div class="card"><p class="big">~12–13M</p><p>kirana and small grocery stores (commonly cited industry estimate).</p></div>
+    <div class="card"><p class="big">~5M</p><p>shops we estimate both give regular credit and struggle to record it (our assumption).</p></div>
+  </div>
+  <div class="cols" style="margin-top:16pt">
+    <div>
+      <h2>Our sizing logic</h2>
+      <ul>
+        <li><strong>Total:</strong> every Indian micro-business that sells on credit.</li>
+        <li><strong>Reachable:</strong> Hindi-belt kiranas and small shops first — the language we support today.</li>
+        <li><strong>Three-year goal:</strong> 500,000 active shops, about 10% of our reachable estimate.</li>
+        <li>With ~20 credit customers per shop, that is about 10 million customers with a clearer account of what they owe.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Honest note on these numbers</h2>
+      <p class="small">The first two figures are public estimates we will cite precisely in the final version. The 5M, 500K and 20-customers-per-shop figures are our own assumptions, which the pilot is designed to test.</p>
+    </div>
+  </div>
+  <span class="brand">Bolo Khata</span><span class="num">7</span>
+</section>
+
+<!-- 8. Dependencies -->
+<section class="slide">
+  <p class="kicker">What it depends on</p>
+  <h1>Few dependencies, each with a fallback</h1>
+  <table>
+    <tr><th style="width:17%">Dependency</th><th style="width:25%">Used for</th><th style="width:11%">Cost today</th><th style="width:20%">Risk</th><th>What we do if it gets costly or stops working</th></tr>
+    <tr><td><strong>Browser speech recognition</strong> (Web Speech API in Chrome / Edge)</td><td>Turning the owner's speech into text, in hi-IN and en-IN</td><td>Free</td><td>Sends audio to the browser vendor's cloud; needs internet; no service guarantee; not available in every browser</td><td>Swap in an Indian-language speech model: government Bhashini APIs or open-source AI4Bharat models we host ourselves. Our parser only needs text, so nothing else changes. Text box fallback already works today.</td></tr>
+    <tr><td><strong>Browser text-to-speech</strong></td><td>Speaking replies in Hindi or English</td><td>Free</td><td>Voice quality varies by device; some phones lack a Hindi voice</td><td>Pre-recorded or server-generated Indic TTS (e.g. open-source models). Every reply is also shown on screen.</td></tr>
+    <tr><td><strong>Our own Python parser</strong></td><td>Understanding amounts, names, credit vs payment</td><td>Free (our code)</td><td>Rule-based: new phrasings need new rules</td><td>Log misunderstood phrases (with consent) and add rules; optionally add a language model as a second opinion for hard sentences only, so cost stays tiny.</td></tr>
+    <tr><td><strong>Hosting</strong> (Docker, FastAPI, JSON storage)</td><td>Serving the app and storing the ledger</td><td>Very low</td><td>Single file per shop doesn't scale to many devices</td><td>Move to a managed database and on-device storage with sync as usage grows.</td></tr>
+  </table>
+  <p class="small" style="margin-top:10pt">No paid AI service is required: the full prototype runs with zero API keys.</p>
+  <span class="brand">Bolo Khata</span><span class="num">8</span>
+</section>
+
+<!-- 9. Competition -->
+<section class="slide">
+  <p class="kicker">Where we fit</p>
+  <h1>Digital ledgers proved the need. Voice reaches the owners they miss.</h1>
+  <div class="cols">
+    <div>
+      <h2>What exists</h2>
+      <ul>
+        <li><strong>Paper notebooks:</strong> free and familiar, but entries get lost and disputed.</li>
+        <li><strong>Digital ledger apps</strong> (e.g. Khatabook, OkCredit): large user bases, showing shopkeepers do want a better record. Their main input is the screen.</li>
+        <li><strong>General voice assistants:</strong> not built for bookkeeping or Indian spoken amounts.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Our wedge</h2>
+      <ul>
+        <li>Voice is the main input, not an add-on.</li>
+        <li>Understands how owners actually speak: mixed languages, "dhai sau", "Sharma ji ne diye".</li>
+        <li>Asks instead of guessing, and reads every entry back.</li>
+        <li>Designed for owners who don't comfortably read or type, at a busy counter.</li>
+      </ul>
+    </div>
+  </div>
+  <span class="brand">Bolo Khata</span><span class="num">9</span>
+</section>
+
+<!-- 10. Launch plan -->
+<section class="slide">
+  <p class="kicker">Launch plan</p>
+  <h1>How we reach our first users, and grow</h1>
+  <div class="cols3">
+    <div class="card">
+      <h2>Phase 1 · First 20 shops</h2>
+      <p>Weeks 1–4</p>
+      <ul>
+        <li>Walk into shops in one local market and set it up on the owner's phone.</li>
+        <li>Sit at the counter, watch real entries, and fix every phrase the parser misses.</li>
+        <li>Add the most-requested regional language next.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Phase 2 · 200-shop pilot</h2>
+      <p>90 days</p>
+      <ul>
+        <li>Two weeks of baseline, then compare with 100 similar shops still using notebooks.</li>
+        <li>Recruit through local kirana associations and the wholesalers owners already buy from.</li>
+        <li>Make it an installable app that works on cheap phones.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Phase 3 · Grow</h2>
+      <p>After the pilot</p>
+      <ul>
+        <li><strong>Word of mouth:</strong> voice reminders sent to customers carry the app's name to the next shop.</li>
+        <li><strong>Distribution partners:</strong> FMCG distributors and wholesalers who visit thousands of kiranas.</li>
+        <li><strong>Revenue later:</strong> core ledger free; optional paid reminders and, with the owner's consent, lender partnerships using their credit record.</li>
+      </ul>
+    </div>
+  </div>
+  <span class="brand">Bolo Khata</span><span class="num">10</span>
+</section>
+
+<!-- 11. Measuring success -->
+<section class="slide">
+  <p class="kicker">How we'll know it works</p>
+  <h1>Clear pilot targets</h1>
+  <div class="cols">
+    <table>
+      <tr><th>Signal</th><th>Target (90-day pilot)</th></tr>
+      <tr><td><strong>Money recovered</strong>: share of credit repaid within 30 days</td><td>+10 percentage points vs notebook shops</td></tr>
+      <tr><td><strong>Habit</strong>: shops recording credit 5+ days a week in week 12</td><td>At least 60%</td></tr>
+      <tr><td><strong>Accuracy</strong>: saved amounts correct in weekly spot checks</td><td>At least 98%</td></tr>
+      <tr><td><strong>Trust</strong>: disputed balances</td><td>Down by half</td></tr>
+    </table>
+    <div class="card">
+      <h2>The main risk, stated honestly</h2>
+      <p>A wrong entry that <em>sounds</em> right. In a noisy shop "saath" (60) can be heard as "saat" (7), and a busy owner may miss the read-back.</p>
+      <p><strong>How we reduce it:</strong> test number recognition per language and accent; ask again whenever an amount is unclear or unusual; require "haan" for big amounts; keep undo one sentence away; don't launch a language until it reaches 98% accuracy.</p>
+      <p class="small">Limit: better records can't make a customer with no money repay, and don't guarantee the owner a loan.</p>
+    </div>
+  </div>
+  <span class="brand">Bolo Khata</span><span class="num">11</span>
+</section>
+
+<!-- 12. Status and next steps -->
+<section class="slide">
+  <p class="kicker">Where we are</p>
+  <h1>Working today, and what comes next</h1>
+  <div class="cols">
+    <div class="card">
+      <h2>Built in Round 2</h2>
+      <ul>
+        <li>Voice credit and payment entries, balance, today's total, top balances, undo</li>
+        <li>Follow-up questions, 3-second "nahi" window, "haan" for big amounts</li>
+        <li>Hindi (Devanagari), Hinglish and English understanding, with automated tests</li>
+        <li>Starts with <code>docker compose up</code>, no API keys</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Next (finale and pilot)</h2>
+      <ul>
+        <li>More languages: Marathi, Bengali, Tamil</li>
+        <li>Works offline: on-device speech, sync when connected</li>
+        <li>Voice reminders to customers over WhatsApp</li>
+        <li>Multiple devices per shop and secure cloud backup</li>
+        <li>Monthly statement the owner can share with a lender, only with consent</li>
+      </ul>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:18pt"><strong>Bolo Khata: speak, and the ledger writes itself.</strong></p>
+  <span class="brand">Bolo Khata</span><span class="num">12</span>
+</section>
+
+</body>
+</html>
