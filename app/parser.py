@@ -87,8 +87,9 @@ class Token:
 
 def tokenize(text: str) -> list[Token]:
     s = str(text or "")
+    s = s.translate(str.maketrans(DEVA_DIGITS, "0123456789"))   # ७,००० -> 7,000
     s = s.replace("₹", " rs ")
-    s = re.sub(r"([0-9]),(?=[0-9])", r"\1", s)               # 1,100 -> 1100
+    s = re.sub(r"([0-9])\s*,\s*(?=[0-9]{2,3}\b)", r"\1", s)    # 1,100 / 1,00,000 / "7 ,000" -> plain digits
     s = re.sub(r"[।|,.!?;:\"'()\[\]{}\-–—/]", " ", s)
     s = re.sub(r"([0-9])([^0-9\s])", r"\1 \2", s)           # 250rs -> 250 rs
     s = re.sub(r"([^0-9\s])([0-9])", r"\1 \2", s)

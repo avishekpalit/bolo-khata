@@ -108,6 +108,11 @@ def understand(body: UnderstandIn):
         return (r.intent not in ("UNKNOWN", "EMPTY")) * 2 + (r.amount is not None) + (r.customer is not None)
 
     best = max(results, key=usefulness)   # max keeps the first on ties, which is the recogniser's top guess
+    # Money always comes from the recogniser's top guess. If a lower guess has a different amount
+    # (e.g. top: "Ramesh's at hazar", lower: "Ramesh ka hazar" = 1000), we don't take it:
+    # the amount is left empty and the app asks "Kitne rupaye?".
+    if best.amount != results[0].amount:
+        best.amount = results[0].amount
     any_no = any(r.is_no for r in results)
     return {
         "result": best.to_dict(),

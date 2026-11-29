@@ -101,6 +101,13 @@ def test_misheard_number_before_hazaar_is_never_guessed():
     assert parse_amount("sau rupaye") == 100
 
 
+def test_commas_and_devanagari_digits():
+    assert parse_amount("रमेश ७,००० उधार") == 7000
+    assert parse_amount("रमेश 7 ,000 उधार") == 7000
+    assert parse_amount("1,00,000 rupaye") == 100000
+    assert parse_amount("₹1,100") == 1100
+
+
 def test_unknown_customer_becomes_new_name():
     r = parse("Suresh do sau udhaar", CUSTOMERS)
     assert r.customer is None
