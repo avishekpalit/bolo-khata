@@ -11,6 +11,7 @@
      awaitChoice    - we asked "Sunita Verma ya Sunita Yadav?"
      awaitNew       - we asked "Naya grahak Suresh banaun?"
      awaitYes       - we read the entry back and asked "Sahi hai?"
+     awaitRest      - we only heard a name, so we asked "Ramesh, boliye?"
      confirmWindow  - entry read back, 3 seconds to say "nahi" before it saves
 */
 (() => {
@@ -88,6 +89,7 @@
         gloss: `${p.customer.name}, ₹${rs(p.amount)}, ${credit ? 'on credit' : 'payment'}. Is that right?`
       };
     },
+    goOn: (said) => ({ hi: `${said}, बोलिए?`, en: `${said}, boliye?`, gloss: 'Go on: how much, and udhaar or jama?' }),
     cancelled: () => ({ hi: 'ठीक है, रद्द किया।', en: 'Theek hai, radd kiya.', gloss: 'Okay, cancelled.' }),
     typeInstead: () => ({ hi: 'आवाज़ नहीं पकड़ पाया। नीचे लिख भी सकते हैं।', en: 'Awaaz nahi pakad paya. Neeche likh bhi sakte hain.', gloss: "Couldn't catch that. You can also type below." }),
     serverDown: () => ({ hi: 'सर्वर से जुड़ नहीं पाया।', en: 'Server se jud nahi paya.', gloss: 'Could not reach the server.' })
@@ -158,21 +160,33 @@
   }
 
   // ---------- Listening ----------
-  function listen(timeoutMs = 8000) {
+  const SILENCE_MS = 1500;   // stop listening after this much quiet, not at the first tiny pause
+
+  function listen(timeoutMs = 10000) {
     if (!Recognition) { showTyping(); return; }
     stopListening();
     const r = new Recognition();
     r.lang = el.lang.value;
     r.interimResults = true;     // show words as they are heard
     r.maxAlternatives = 3;       // Python picks the guess that makes the most sense
-    r.continuous = false;        // stops by itself after a short pause
+    r.continuous = true;         // keep listening through short pauses ("Ramesh bhaiya … dhai sau")
     let finalTexts = null;
     let blocked = false;
+    let silenceTimer = null;
 
     r.onresult = (e) => {
-      const res = e.results[e.results.length - 1];
-      el.heard.textContent = '“' + res[0].transcript + '”';
-      if (res.isFinal) finalTexts = Array.from(res).map((a) => a.transcript).filter(Boolean);
+      // Join every piece heard so far into one sentence.
+      const results = Array.from(e.results);
+      el.heard.textContent = '“' + results.map((res) => res[0].transcript).join(' ').trim() + '”';
+      const finals = results.filter((res) => res.isFinal);
+      if (finals.length) {
+        const start = finals.slice(0, -1).map((res) => res[0].transcript).join(' ');
+        const last = finals[finals.length - 1];
+        // Alternatives differ only in the last piece, which is where most mishearings are.
+        finalTexts = Array.from(last).map((alt) => (start + ' ' + alt.transcript).trim()).filter(Boolean);
+      }
+      clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(() => { try { r.stop(); } catch (_) { /* already stopped */ } }, SILENCE_MS);
     };
     r.onerror = (e) => {
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
@@ -187,6 +201,7 @@
     };
     r.onend = () => {
       clearTimeout(timer);
+      clearTimeout(silenceTimer);
       if (state.recog !== r) return;           // we stopped it on purpose
       state.recog = null;
       setMic('idle');
@@ -209,6 +224,14 @@
 
   // ---------- The conversation ----------
   async function onHeard(texts) {
+    // We only heard a name last time ("Ramesh bhaiya…"), so join it with what comes now.
+    if (state.mode === 'awaitRest') {
+      const prefix = state.prefix;
+      clearPending();
+      if (!texts.some((t) => /^(nahi|nahin|no|cancel|नहीं|रद्द)\b/i.test(t.trim()))) {
+        texts = texts.map((t) => prefix + ' ' + t);
+      }
+    }
     el.heard.textContent = '“' + texts[0] + '”';
     let u;
     try {
@@ -327,6 +350,14 @@
         state.pending = { ...r };
         return proceed();
       default:
+        // Only a name so far: wait for the rest instead of saying "samajh nahi aaya".
+        if (r.customer || (r.candidates && r.candidates.length)) {
+          state.fails = 0;
+          state.retries = 0;
+          state.prefix = r.transcript;
+          state.mode = 'awaitRest';
+          return ask(SAY.goOn(r.transcript.trim()));
+        }
         state.fails++;
         if (state.fails >= 2) showTyping();
         return say(SAY.notUnderstood());
@@ -422,6 +453,7 @@
     state.mode = 'idle';
     state.retries = 0;
     state.lastQuestion = null;
+    state.prefix = '';
     el.confirmBar.hidden = true;
     renderEntries();
   }
