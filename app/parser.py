@@ -167,6 +167,10 @@ FILLER = to_set(["ka", "ke", "ki", "se", "me", "mein", "main", "par", "pe", "aur
                  "खाता", "खाते"])
 ALL_KEYWORDS = set().union(*KW.values())
 
+# Words the recogniser often writes instead of a number, but only when "sau" or "hazaar" follows.
+# e.g. "saat hazaar" comes out as "set hazar".
+MISHEARD_BEFORE_MULTIPLIER = to_map({"set": 7, "सेट": 7, "sad": 7})
+
 
 def has_any(tokens, words) -> bool:
     return any(t.key in words for t in tokens)
@@ -183,6 +187,9 @@ def number_kind(tokens, i):
         return ("num", int(key))
     if key == "do" and i > 0 and tokens[i - 1].key in VERBS_BEFORE_DO:
         return None
+    nxt = tokens[i + 1].key if i + 1 < len(tokens) else ""
+    if key in MISHEARD_BEFORE_MULTIPLIER and nxt in MULTIPLIERS:
+        return ("num", MISHEARD_BEFORE_MULTIPLIER[key])
     for kind, table in (("num", NUM_WORDS), ("mult", MULTIPLIERS), ("frac", FRACTIONS), ("adj", ADJUSTERS)):
         if key in table:
             return (kind, table[key])
@@ -222,6 +229,7 @@ class NumberRun:
     value: int
     is_quantity: bool
     is_money: bool
+    unclear: bool = False     # "hazaar" right after a word we didn't understand: a number was probably misheard
 
 
 def find_number_runs(tokens) -> list[NumberRun]:
@@ -243,13 +251,18 @@ def find_number_runs(tokens) -> list[NumberRun]:
             # "do kilo" is a quantity, and so is "ek tel" (one bottle of oil): a small count before an item word.
             is_quantity = nxt is not None and (nxt.key in UNITS or (value < 10 and not is_stop(nxt.key)))
             is_money = (nxt is not None and nxt.key in CURRENCY) or (prev is not None and prev.key in CURRENCY)
-            runs.append(NumberRun(start, end, value, is_quantity, is_money))
+            # "set hazar" -> we only understood "hazar". Don't turn that into ₹1,000; ask instead.
+            unclear = parts[0][0] == "mult" and prev is not None and prev.key not in FILLER \
+                and prev.key not in CURRENCY and prev.key not in ALL_KEYWORDS
+            runs.append(NumberRun(start, end, value, is_quantity, is_money, unclear))
     return runs
 
 
 def pick_amount(tokens):
     """Picks the number run that is most likely the money amount, with a confidence score."""
     candidates = [r for r in find_number_runs(tokens) if not r.is_quantity]
+    if any(r.unclear for r in candidates):
+        return None, 0.0          # never guess money: the app will ask "Kitne rupaye?"
     money = [r for r in candidates if r.is_money]
     if money:
         return money[-1], 0.95

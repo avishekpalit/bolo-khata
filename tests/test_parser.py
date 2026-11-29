@@ -88,6 +88,19 @@ def test_reducing_the_debt_is_a_payment():
         assert (r.intent, r.amount, r.customer["id"]) == ("PAYMENT", 200, 1), text
 
 
+def test_misheard_number_before_hazaar_is_never_guessed():
+    # "saat hazaar" sometimes comes out as "set hazar"
+    assert parse("Ramesh set hazar udhar", CUSTOMERS).amount == 7000
+    assert parse("रमेश सेट हजार उधार", CUSTOMERS).amount == 7000
+    # A word we can't read before "hazaar": ask, don't save ₹1,000
+    r = parse("Ramesh blah hazar udhar", CUSTOMERS)
+    assert r.intent == "CREDIT" and r.amount is None
+    # Normal phrases still work
+    assert parse("Ramesh saat hazaar udhaar", CUSTOMERS).amount == 7000
+    assert parse("Ramesh ka hazaar rupaye udhaar", CUSTOMERS).amount == 1000
+    assert parse_amount("sau rupaye") == 100
+
+
 def test_unknown_customer_becomes_new_name():
     r = parse("Suresh do sau udhaar", CUSTOMERS)
     assert r.customer is None
