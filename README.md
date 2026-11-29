@@ -20,6 +20,17 @@ Then open **http://localhost:3000** in **Chrome or Edge** and allow the micropho
 - Speech recognition uses the browser's built-in engine, so voice input needs Chrome or Edge and an internet connection. In other browsers the app still runs, speaks its replies and lets you type instead.
 - Every example phrase under "Try saying" can be tapped to run it as text, which is handy if no mic is available.
 
+## Environment variables and API keys
+
+**No API keys are used anywhere in this project.** Speech recognition and text-to-speech run in the browser, and the language understanding is our own Python code.
+
+Both variables below are optional and already have defaults, so the app starts without a `.env` file. They are also listed in [`.env.example`](.env.example).
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `3000` | Port the server listens on inside the container |
+| `DATA_FILE` | `/app/data/ledger.json` | Where the ledger is stored |
+
 ## What you can say
 
 | You say | What happens |
