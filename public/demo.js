@@ -7,7 +7,7 @@
 
   // Each step: what you say to the camera (tell), what you say to the app (say), and a stage note.
   const STEPS = [
-    { tell: 'India has millions of kirana shops that give goods on credit, udhaar, every day. Most track it in memory or a torn notebook, so entries get missed and amounts get disputed. Typing in a busy shop doesn\'t work. So in Bolo Khata, you just say the entry.' },
+    { tell: 'India has about 13 million kirana shops, and they give goods on credit, udhaar, every day. Most track it in memory or a torn notebook, so entries get missed and amounts get disputed. Typing in a busy shop doesn\'t work. So in Bolo Khata, you just say the entry.' },
     { tell: 'It\'s a Python FastAPI app that starts with one Docker command and needs no API keys. Speech runs in the browser, and the Python server understands Hindi, Hinglish and English.', note: 'Show the terminal briefly, then come back here.' },
     { say: 'Ramesh bhaiya, do kilo cheeni aur ek tel, dhai sau, udhaar.', note: 'Stay quiet while the bar runs down.' },
     { tell: 'It worked out that do kilo is a quantity and dhai sau is 250 rupees, found Ramesh, and read it back. I stayed quiet for 3 seconds, so it saved.' },
