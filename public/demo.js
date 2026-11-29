@@ -5,7 +5,7 @@
   'use strict';
   if (!new URLSearchParams(location.search).has('demo')) return;
 
-  // Each step: what you say to the camera (tell), what you say to the app (say), and a stage note.
+  // Each step: what you narrate to the viewer (tell), what you say to the app (say), and a stage note.
   const STEPS = [
     { tell: 'India has about 13 million kirana shops, and they give goods on credit, udhaar, every day. Most track it in memory or a torn notebook, so entries get missed and amounts get disputed. Typing in a busy shop doesn\'t work. So in Bolo Khata, you just say the entry.' },
     { tell: 'It\'s a Python FastAPI app that starts with one Docker command and needs no API keys. Speech runs in the browser, and the Python server understands Hindi, Hinglish and English.', note: 'Show the terminal briefly, then come back here.' },
@@ -49,7 +49,7 @@
     const step = STEPS[index];
     const speakingToApp = Boolean(step.say);
     stepEl.textContent = `${index + 1} / ${STEPS.length}`;
-    kindEl.textContent = speakingToApp ? '🎙 Tap the mic and say' : '🗣 Say to the camera';
+    kindEl.textContent = speakingToApp ? '🎙 Tap the mic and say' : '🗣 Narrate';
     kindEl.className = 'prompter-kind ' + (speakingToApp ? 'to-app' : 'to-camera');
     lineEl.textContent = speakingToApp ? `“${step.say}”` : step.tell;
     noteEl.textContent = step.note || '';
