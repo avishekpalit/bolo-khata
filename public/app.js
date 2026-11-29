@@ -43,34 +43,61 @@
   // hi: spoken in Hindi mode. en: shown on screen and spoken in English mode. gloss: English meaning.
   const rs = (n) => Number(n).toLocaleString('en-IN');
   const nameHi = (c) => c.hi || c.name;
+
+  // Hindi voices can misread digits ("7000" came out as "1,000"), so in Hindi mode
+  // we speak numbers as Hindi words: 7000 -> "सात हज़ार", 1100 -> "एक हज़ार एक सौ".
+  const HI_NUM = ('शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस ' +
+    'बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस ' +
+    'सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास ' +
+    'इक्यावन बावन तिरेपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ साठ इकसठ बासठ तिरेसठ चौंसठ पैंसठ छियासठ सड़सठ ' +
+    'अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्यासी अस्सी इक्यासी बयासी ' +
+    'तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे ' +
+    'अट्ठानवे निन्यानवे').split(' ');
+
+  function hn(value) {
+    let n = Math.round(Number(value));
+    if (n < 0) return 'माइनस ' + hn(-n);
+    if (n < 100) return HI_NUM[n];
+    const parts = [];
+    const crore = Math.floor(n / 1e7); n %= 1e7;
+    const lakh = Math.floor(n / 1e5); n %= 1e5;
+    const thousand = Math.floor(n / 1000); n %= 1000;
+    const hundred = Math.floor(n / 100); n %= 100;
+    if (crore) parts.push(hn(crore) + ' करोड़');
+    if (lakh) parts.push(HI_NUM[lakh] + ' लाख');
+    if (thousand) parts.push(HI_NUM[thousand] + ' हज़ार');
+    if (hundred) parts.push(HI_NUM[hundred] + ' सौ');
+    if (n) parts.push(HI_NUM[n]);
+    return parts.join(' ');
+  }
   const SAY = {
     credit: (c, a, b) => ({
-      hi: `${nameHi(c)} के खाते में ${a} रुपये जोड़े। कुल बाकी ${b} रुपये।`,
+      hi: `${nameHi(c)} के खाते में ${hn(a)} रुपये जोड़े। कुल बाकी ${hn(b)} रुपये।`,
       en: `${c.name} ke khaate mein ₹${rs(a)} jode. Kul baaki ₹${rs(b)}.`,
       gloss: `Added ₹${rs(a)} to ${c.name}. Total due ₹${rs(b)}.`
     }),
     payment: (c, a, b) => ({
-      hi: `${nameHi(c)} से ${a} रुपये मिले। बाकी ${b} रुपये।`,
+      hi: `${nameHi(c)} से ${hn(a)} रुपये मिले। बाकी ${hn(b)} रुपये।`,
       en: `${c.name} se ₹${rs(a)} mile. Baaki ₹${rs(b)}.`,
       gloss: `Received ₹${rs(a)} from ${c.name}. ₹${rs(b)} left.`
     }),
     balance: (c) => ({
-      hi: `${nameHi(c)} का ${c.balance} रुपये बाकी है।`,
+      hi: `${nameHi(c)} का ${hn(c.balance)} रुपये बाकी है।`,
       en: `${c.name} ka ₹${rs(c.balance)} baaki hai.`,
       gloss: `${c.name} owes ₹${rs(c.balance)}.`
     }),
     today: (sum, n) => ({
-      hi: `आज ${sum} रुपये उधार गया, ${n} एंट्री।`,
+      hi: `आज ${hn(sum)} रुपये उधार गया, ${hn(n)} एंट्री।`,
       en: `Aaj ₹${rs(sum)} udhaar gaya, ${n} entry.`,
       gloss: `₹${rs(sum)} given on credit today, in ${n} entries.`
     }),
     top: (list) => list.length ? {
-      hi: 'सबसे ज़्यादा बाकी: ' + list.map((c) => `${nameHi(c)} ${c.balance} रुपये`).join(', '),
+      hi: 'सबसे ज़्यादा बाकी: ' + list.map((c) => `${nameHi(c)} ${hn(c.balance)} रुपये`).join(', '),
       en: 'Sabse zyada baaki: ' + list.map((c) => `${c.name} ₹${rs(c.balance)}`).join(', '),
       gloss: 'Who owes the most.'
     } : { hi: 'किसी का कुछ बाकी नहीं है।', en: 'Kisi ka kuch baaki nahi hai.', gloss: 'Nobody owes anything.' },
     undone: (e) => ({
-      hi: `पिछली एंट्री हटा दी: ${e.name}, ${e.amount} रुपये।`,
+      hi: `पिछली एंट्री हटा दी: ${e.name}, ${hn(e.amount)} रुपये।`,
       en: `Pichli entry hata di: ${e.name}, ₹${rs(e.amount)}.`,
       gloss: 'Removed the last entry.'
     }),
@@ -84,7 +111,7 @@
     askYes: (p) => {
       const credit = p.intent === 'CREDIT';
       return {
-        hi: `${nameHi(p.customer)}, ${p.amount} रुपये, ${credit ? 'उधार' : 'जमा'}। सही है?`,
+        hi: `${nameHi(p.customer)}, ${hn(p.amount)} रुपये, ${credit ? 'उधार' : 'जमा'}। सही है?`,
         en: `${p.customer.name}, ₹${rs(p.amount)}, ${credit ? 'udhaar' : 'jama'}. Sahi hai?`,
         gloss: `${p.customer.name}, ₹${rs(p.amount)}, ${credit ? 'on credit' : 'payment'}. Is that right?`
       };
@@ -171,13 +198,15 @@
     r.maxAlternatives = 3;       // Python picks the guess that makes the most sense
     r.continuous = true;         // keep listening through short pauses ("Ramesh bhaiya … dhai sau")
     let finalTexts = null;
+    let interimText = '';        // what we heard but Chrome hadn't finalised yet (short words like "हाँ")
     let blocked = false;
     let silenceTimer = null;
 
     r.onresult = (e) => {
       // Join every piece heard so far into one sentence.
       const results = Array.from(e.results);
-      el.heard.textContent = '“' + results.map((res) => res[0].transcript).join(' ').trim() + '”';
+      interimText = results.map((res) => res[0].transcript).join(' ').trim();
+      el.heard.textContent = '“' + interimText + '”';
       const finals = results.filter((res) => res.isFinal);
       if (finals.length) {
         const start = finals.slice(0, -1).map((res) => res[0].transcript).join(' ');
@@ -206,6 +235,10 @@
       state.recog = null;
       setMic('idle');
       if (blocked) return;
+      // Prefer the full heard text if it is longer than the finalised part (the last word may not be final yet).
+      if (interimText && (!finalTexts || interimText.length > finalTexts[0].length)) {
+        finalTexts = [interimText, ...(finalTexts || [])];
+      }
       if (finalTexts && finalTexts.length) onHeard(finalTexts);
       else onSilence();
     };

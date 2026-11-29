@@ -133,6 +133,8 @@ def test_yes_and_no_in_both_scripts():
     assert parse("nahi", CUSTOMERS).is_no
     assert parse("नहीं", CUSTOMERS).is_no
     assert not parse("nahi", CUSTOMERS).is_yes
+    for word in ["हाँ", "हां", "हा", "हाँ जी", "जी", "ओके", "Haan.", "ji", "yes"]:
+        assert parse(word, CUSTOMERS).is_yes, word
 
 
 if __name__ == "__main__":

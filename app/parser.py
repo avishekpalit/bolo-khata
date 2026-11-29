@@ -155,8 +155,9 @@ KW = {
     "total": to_set(["total", "kul", "udhaar", "udhar", "gaya", "कुल", "गया"]),
     "top": to_set(["sabse", "sabase", "zyada", "jyada", "top", "सबसे"]),
     "undo": to_set(["hatao", "hata", "mitao", "cancel", "undo", "delete", "हटाओ", "हटा", "मिटाओ"]),
-    "yes": to_set(["haan", "ha", "han", "haa", "haanji", "hanji", "yes", "sahi", "theek", "thik", "ok", "okay",
-                   "bilkul", "हाँ", "हां", "सही", "ठीक"]),
+    "yes": to_set(["haan", "ha", "han", "haa", "haanji", "hanji", "yes", "yeah", "yep", "sure", "correct", "sahi",
+                   "theek", "thik", "ok", "okay", "bilkul", "hm", "hmm", "हाँ", "हां", "हा", "हान", "हाँजी", "सही",
+                   "ठीक", "बिल्कुल", "ओके", "हम्म"]),
     "no": to_set(["nahi", "nahin", "nai", "na", "no", "galat", "mat", "नहीं", "नही", "ना", "गलत", "ग़लत", "मत"]),
 }
 
@@ -393,7 +394,9 @@ def parse(text: str, customers) -> ParseResult:
         return result
 
     result.is_no = has_any(tokens, KW["no"])
-    result.is_yes = has_any(tokens, KW["yes"]) and not result.is_no
+    # "जी" / "ji" on its own is a polite yes.
+    only_ji = len(tokens) == 1 and tokens[0].key == "ji"
+    result.is_yes = (has_any(tokens, KW["yes"]) or only_ji) and not result.is_no
 
     run, confidence = pick_amount(tokens)
     result.amount = run.value if run else None
