@@ -8,6 +8,8 @@ The owner says the entry out loud while serving the customer, and the app record
 
 Theme: **Livelihoods and small business**
 
+**Demo video (2:37):** [youtu.be/OI9k7NVmEAo](https://youtu.be/OI9k7NVmEAo) · **Pitch deck:** [docs/Bolo-Khata-pitch-deck.pdf](docs/Bolo-Khata-pitch-deck.pdf)
+
 ## Run it
 
 ```bash
